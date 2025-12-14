@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Mini Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .question {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 6px;
+            border-left: 4px solid #4CAF50;
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 16px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            padding: 12px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option:hover {
+            border-color: #4CAF50;
+            background: #f0f8f0;
+        }
+        .option.selected {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+        }
+        .option.correct {
+            border-color: #4CAF50;
+            background: #c8e6c9;
+        }
+        .option.incorrect {
+            border-color: #f44336;
+            background: #ffcdd2;
+        }
+        .explanation {
+            margin-top: 15px;
+            padding: 12px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #856404;
+            line-height: 1.5;
+        }
+        .explanation strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover {
+            background: #45a049;
+        }
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .retry-btn {
+            display: none;
+            width: 100%;
+            padding: 15px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .retry-btn:hover {
+            background: #1976D2;
+        }
+        .retry-btn.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>English Mini Test</h1>
+        <div id="quiz"></div>
+        <button class="submit-btn" id="submitBtn">Nộp bài</button>
+        <div class="result" id="result"></div>
+        <button class="retry-btn" id="retryBtn">Làm lại</button>
+    </div>
+
+    <script>
+        const questionBank = {
+            quantifiers: [
+                {q: "How ___ milk do we need for the cake?", opts: ["many", "much", "a few", "several"], ans: "much", explanation: "Giải thích placeholder cho câu này"},
+                {q: "There aren't ___ apples left in the fridge.", opts: ["some", "any", "much", "a little"], ans: "any", explanation: "Giải thích placeholder cho câu này"},
+                {q: "I bought ___ new books yesterday.", opts: ["much", "a little", "a few", "any"], ans: "a few", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She didn't drink ___ water during the trip.", opts: ["some", "a few", "many", "much"], ans: "much", explanation: "Giải thích placeholder cho câu này"},
+                {q: "We have ___ time before the movie starts.", opts: ["a lot of", "many", "a few", "any"], ans: "a lot of", explanation: "Giải thích placeholder cho câu này"},
+                {q: "How ___ students are in your class?", opts: ["much", "a little", "many", "some"], ans: "many", explanation: "Giải thích placeholder cho câu này"},
+                {q: "I need ___ help with this homework.", opts: ["few", "some", "many", "much"], ans: "some", explanation: "Giải thích placeholder cho câu này"},
+                {q: "There are ___ people waiting outside.", opts: ["a lot of", "much", "any", "little"], ans: "a lot of", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She has ___ friends in the city.", opts: ["a little", "much", "a few", "any"], ans: "a few", explanation: "Giải thích placeholder cho câu này"},
+                {q: "How ___ sugar do you put in your tea?", opts: ["many", "much", "a few", "several"], ans: "much", explanation: "Giải thích placeholder cho câu này"},
+                {q: "They didn't make ___ mistakes in the test.", opts: ["many", "much", "a little", "some"], ans: "many", explanation: "Giải thích placeholder cho câu này"},
+                {q: "My brother eats ___ fruit every day.", opts: ["many", "a few", "a lot of", "any"], ans: "a lot of", explanation: "Giải thích placeholder cho câu này"}
+            ],
+            comparatives: [
+                {q: "This road is ___ than the one we took yesterday.", opts: ["safer", "the safest", "safe", "more safe"], ans: "safer", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She is the ___ student in our class.", opts: ["more hardworking", "hardworking", "most hardworking", "harder working"], ans: "most hardworking", explanation: "Giải thích placeholder cho câu này"},
+                {q: "Today is ___ than yesterday.", opts: ["hot", "hotter", "the hottest", "most hot"], ans: "hotter", explanation: "Giải thích placeholder cho câu này"},
+                {q: "This test is ___ of all the tests this month.", opts: ["harder", "hardest", "the hardest", "more hard"], ans: "the hardest", explanation: "Giải thích placeholder cho câu này"},
+                {q: "His house is ___ than mine.", opts: ["big", "the biggest", "bigger", "most big"], ans: "bigger", explanation: "Giải thích placeholder cho câu này"},
+                {q: "This is the ___ restaurant in town.", opts: ["good", "better", "best", "most good"], ans: "best", explanation: "Giải thích placeholder cho câu này"},
+                {q: "My suitcase is ___ than yours.", opts: ["heavy", "heavier", "heaviest", "more heavy"], ans: "heavier", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He is the ___ person I know.", opts: ["friendlier", "friendly", "the friendliest", "most friendly"], ans: "most friendly", explanation: "Giải thích placeholder cho câu này"},
+                {q: "English is ___ than Japanese for me.", opts: ["easy", "easier", "the easiest", "more easier"], ans: "easier", explanation: "Giải thích placeholder cho câu này"},
+                {q: "This laptop is ___ than the old one.", opts: ["fast", "faster", "fastest", "more fast"], ans: "faster", explanation: "Giải thích placeholder cho câu này"},
+                {q: "That shop is the ___ in the area.", opts: ["cheap", "cheaper", "cheapest", "most cheap"], ans: "cheapest", explanation: "Giải thích placeholder cho câu này"},
+                {q: "My job is ___ this year than last year.", opts: ["busy", "busier", "the busiest", "more busy"], ans: "busier", explanation: "Giải thích placeholder cho câu này"}
+            ],
+            verbPrep: [
+                {q: "He apologized ___ being late.", opts: ["for", "about", "to", "with"], ans: "for", explanation: "Giải thích placeholder cho câu này"},
+                {q: "I'm waiting ___ the bus.", opts: ["at", "about", "for", "of"], ans: "for", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She's interested ___ learning Spanish.", opts: ["on", "at", "to", "in"], ans: "in", explanation: "Giải thích placeholder cho câu này"},
+                {q: "Please listen ___ the instructions.", opts: ["on", "for", "to", "with"], ans: "to", explanation: "Giải thích placeholder cho câu này"},
+                {q: "We talked ___ our weekend plans.", opts: ["about", "for", "of", "at"], ans: "about", explanation: "Giải thích placeholder cho câu này"},
+                {q: "This bag belongs ___ my sister.", opts: ["with", "to", "for", "at"], ans: "to", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He smiled ___ me when I arrived.", opts: ["to", "at", "for", "on"], ans: "at", explanation: "Giải thích placeholder cho câu này"},
+                {q: "They are looking ___ a new apartment.", opts: ["at", "for", "in", "to"], ans: "for", explanation: "Giải thích placeholder cho câu này"},
+                {q: "I agree ___ your idea.", opts: ["at", "with", "to", "for"], ans: "with", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She apologized ___ her mistake.", opts: ["for", "to", "of", "on"], ans: "for", explanation: "Giải thích placeholder cho câu này"},
+                {q: "I often think ___ my old friends.", opts: ["for", "at", "about", "on"], ans: "about", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He borrowed a book ___ his friend.", opts: ["on", "at", "from", "to"], ans: "from", explanation: "Giải thích placeholder cho câu này"}
+            ],
+            adverbsFreq: [
+                {q: "She ___ goes to bed before 10 p.m.", opts: ["never", "sometimes", "always", "rarely"], ans: "always", explanation: "Giải thích placeholder cho câu này"},
+                {q: "We ___ eat out on the weekends.", opts: ["always", "every", "much", "ever"], ans: "always", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He is ___ late for work.", opts: ["hardly ever", "always", "every time", "many"], ans: "hardly ever", explanation: "Giải thích placeholder cho câu này"},
+                {q: "I ___ drink coffee in the morning.", opts: ["usually", "very", "almost", "enough"], ans: "usually", explanation: "Giải thích placeholder cho câu này"},
+                {q: "They ___ visit their grandparents.", opts: ["often", "every", "many", "much"], ans: "often", explanation: "Giải thích placeholder cho câu này"},
+                {q: "My brother ___ forgets his keys.", opts: ["sometimes", "enough", "much", "very"], ans: "sometimes", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She ___ watches TV because she's busy.", opts: ["never", "every", "too", "much"], ans: "never", explanation: "Giải thích placeholder cho câu này"},
+                {q: "We ___ take the train to school.", opts: ["usually", "very", "enough", "more"], ans: "usually", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He ___ goes running in the park.", opts: ["often", "ever", "very", "too"], ans: "often", explanation: "Giải thích placeholder cho câu này"},
+                {q: "They ___ have lunch at home during the week.", opts: ["rarely", "every", "very", "much"], ans: "rarely", explanation: "Giải thích placeholder cho câu này"},
+                {q: "I ___ see him; he lives far away.", opts: ["hardly ever", "always", "too often", "much"], ans: "hardly ever", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She ___ eats chocolate because she loves it.", opts: ["always", "hardly ever", "never", "few"], ans: "always", explanation: "Giải thích placeholder cho câu này"}
+            ],
+            adjectives: [
+                {q: "The movie was very ___. I enjoyed it a lot.", opts: ["boring", "exciting", "tired", "slow"], ans: "exciting", explanation: "Giải thích placeholder cho câu này"},
+                {q: "My brother is very ___. He helps everyone.", opts: ["kind", "heavy", "loud", "fast"], ans: "kind", explanation: "Giải thích placeholder cho câu này"},
+                {q: "That shop is too ___ for me. I need cheaper clothes.", opts: ["expensive", "interesting", "clean", "friendly"], ans: "expensive", explanation: "Giải thích placeholder cho câu này"},
+                {q: "The room is ___, so let's open a window.", opts: ["cold", "dark", "hot", "small"], ans: "hot", explanation: "Giải thích placeholder cho câu này"},
+                {q: "Her new phone is very ___.", opts: ["useful", "quiet", "slow", "heavy"], ans: "useful", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He bought a ___ jacket for the winter.", opts: ["warm", "noisy", "hungry", "sunny"], ans: "warm", explanation: "Giải thích placeholder cho câu này"},
+                {q: "The streets are ___ during the holiday.", opts: ["crowded", "empty", "afraid", "wrong"], ans: "crowded", explanation: "Giải thích placeholder cho câu này"},
+                {q: "This book is too ___ for me; I want something easier.", opts: ["difficult", "friendly", "careful", "lucky"], ans: "difficult", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She was ___ after running for an hour.", opts: ["tired", "exciting", "clean", "bright"], ans: "tired", explanation: "Giải thích placeholder cho câu này"},
+                {q: "The restaurant is very ___. Everyone loves the food.", opts: ["popular", "closed", "wrong", "afraid"], ans: "popular", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He is a very ___ student; he studies every day.", opts: ["hard-working", "tall", "noisy", "short"], ans: "hard-working", explanation: "Giải thích placeholder cho câu này"},
+                {q: "That dog looks very ___.", opts: ["cute", "wrong", "fast", "hard"], ans: "cute", explanation: "Giải thích placeholder cho câu này"}
+            ],
+            adverbs: [
+                {q: "She speaks English very ___.", opts: ["good", "well", "better", "right"], ans: "well", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He ran ___ to catch the bus.", opts: ["quickly", "quick", "fastly", "more fast"], ans: "quickly", explanation: "Giải thích placeholder cho câu này"},
+                {q: "The baby slept ___.", opts: ["quietly", "quiet", "loud", "noise"], ans: "quietly", explanation: "Giải thích placeholder cho câu này"},
+                {q: "They arrived ___ for the meeting.", opts: ["lately", "late", "later", "latest"], ans: "late", explanation: "Giải thích placeholder cho câu này"},
+                {q: "My sister cooks ___.", opts: ["delicious", "deliciously", "delight", "goodly"], ans: "deliciously", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He answered the question ___.", opts: ["correct", "correctly", "correction", "corrects"], ans: "correctly", explanation: "Giải thích placeholder cho câu này"},
+                {q: "She sings very ___.", opts: ["beautiful", "beautifully", "beauty", "more beauty"], ans: "beautifully", explanation: "Giải thích placeholder cho câu này"},
+                {q: "The teacher explained everything ___.", opts: ["clear", "clearly", "clarity", "clearing"], ans: "clearly", explanation: "Giải thích placeholder cho câu này"},
+                {q: "The cat moved ___.", opts: ["silently", "silence", "silent", "silenced"], ans: "silently", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He drives too ___.", opts: ["careful", "carefully", "care", "caring"], ans: "carefully", explanation: "Giải thích placeholder cho câu này"},
+                {q: "They finished the project ___.", opts: ["finally", "final", "finalize", "finalist"], ans: "finally", explanation: "Giải thích placeholder cho câu này"},
+                {q: "He worked ___ to finish on time.", opts: ["hard", "hardly", "harderly", "hardly ever"], ans: "hard", explanation: "Giải thích placeholder cho câu này"}
+            ]
+        };
+
+        let selectedQuestions = [];
+        let userAnswers = {};
+
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateQuiz() {
+            selectedQuestions = [];
+            userAnswers = {};
+            
+            for (let cat in questionBank) {
+                const questions = questionBank[cat];
+                const randomQ = questions[Math.floor(Math.random() * questions.length)];
+                selectedQuestions.push({
+                    ...randomQ,
+                    category: cat,
+                    opts: shuffle(randomQ.opts)
+                });
+            }
+
+            selectedQuestions = shuffle(selectedQuestions);
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const quizDiv = document.getElementById('quiz');
+            quizDiv.innerHTML = '';
+
+            selectedQuestions.forEach((q, idx) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <div class="question-text">${idx + 1}. ${q.q}</div>
+                    <div class="options">
+                        ${q.opts.map(opt => `
+                            <div class="option" data-question="${idx}" data-answer="${opt}">
+                                ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                quizDiv.appendChild(questionDiv);
+            });
+
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.addEventListener('click', handleOptionClick);
+            });
+        }
+
+        function handleOptionClick(e) {
+            const questionIdx = e.target.dataset.question;
+            const answer = e.target.dataset.answer;
+            
+            document.querySelectorAll(`.option[data-question="${questionIdx}"]`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            e.target.classList.add('selected');
+            userAnswers[questionIdx] = answer;
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            if (Object.keys(userAnswers).length < selectedQuestions.length) {
+                alert('Vui lòng trả lời tất cả các câu hỏi!');
+                return;
+            }
+
+            let score = 0;
+            selectedQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.ans;
+                if (isCorrect) score++;
+
+                document.querySelectorAll(`.option[data-question="${idx}"]`).forEach(opt => {
+                    opt.style.pointerEvents = 'none';
+                    if (opt.dataset.answer === q.ans) {
+                        opt.classList.add('correct');
+                    } else if (opt.dataset.answer === userAns && !isCorrect) {
+                        opt.classList.add('incorrect');
+                    }
+                });
+
+                // Thêm phần giải thích
+                const explanationDiv = document.createElement('div');
+                explanationDiv.className = 'explanation';
+                explanationDiv.innerHTML = `
+                    <strong>Giải thích:</strong> ${q.explanation}
+                `;
+                document.querySelectorAll('.question')[idx].appendChild(explanationDiv);
+            });
+
+            const percentage = Math.round((score / selectedQuestions.length) * 100);
+            document.getElementById('result').innerHTML = `
+                Kết quả: ${score}/${selectedQuestions.length} câu đúng (${percentage}%)
+            `;
+            document.getElementById('result').classList.add('show');
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('retryBtn').classList.add('show');
+        });
+
+        document.getElementById('retryBtn').addEventListener('click', () => {
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('submitBtn').style.display = 'block';
+            document.getElementById('retryBtn').classList.remove('show');
+            generateQuiz();
+        });
+
+        generateQuiz();
+    </script>
+</body>
+</html>
